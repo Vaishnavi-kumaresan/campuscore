@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit' if event else 'Create' }} Event{% endblock %}
+{% block page_title %}<i class="fas fa-calendar-plus"></i> {{ 'Edit' if event else 'Create' }} Event{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-heading">{{ 'Edit Event' if event else 'Create New Event' }}</h1>
+    <p class="page-sub">Fill in the details below</p>
+  </div>
+  <a href="{{ url_for('admin_events') }}" class="btn btn-ghost"><i class="fas fa-arrow-left"></i> Back</a>
+</div>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}{% for cat, msg in messages %}
+    <div class="flash flash-{{ cat }}"><i class="fas fa-exclamation-triangle"></i> {{ msg }}</div>
+  {% endfor %}{% endif %}
+{% endwith %}
+
+<div class="card form-card">
+  <form method="POST" class="event-form" id="eventForm">
+    <div class="form-section">
+      <h4 class="form-section-title"><i class="fas fa-info-circle"></i> Basic Information</h4>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Event Title *</label>
+          <input type="text" name="title" value="{{ event.title if event else '' }}" placeholder="e.g., Annual Tech Fest 2025" required/>
+        </div>
+        <div class="form-group">
+          <label>Category</label>
+          <select name="category">
+            {% for cat in ['Technical', 'Cultural', 'Sports', 'Academic', 'Workshop', 'Seminar', 'General'] %}
+              <option {% if event and event.category == cat %}selected{% endif %}>{{ cat }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Description</label>
+        <textarea name="description" rows="4" placeholder="Describe the event...">{{ event.description if event else '' }}</textarea>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <h4 class="form-section-title"><i class="fas fa-clock"></i> Schedule & Location</h4>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Date *</label>
+          <input type="date" name="date" value="{{ event.date.strftime('%Y-%m-%d') if event else '' }}" required/>
+        </div>
+        <div class="form-group">
+          <label>Time</label>
+          <input type="text" name="time" value="{{ event.time if event else '' }}" placeholder="09:00 AM"/>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Venue</label>
+          <input type="text" name="venue" value="{{ event.venue if event else '' }}" placeholder="Main Auditorium"/>
+        </div>
+        <div class="form-group">
+          <label>Max Participants</label>
+          <input type="number" name="max_participants" value="{{ event.max_participants if event else 100 }}" min="1" max="5000"/>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <a href="{{ url_for('admin_events') }}" class="btn btn-ghost">Cancel</a>
+      <button type="submit" class="btn btn-primary">
+        <i class="fas fa-{{ 'save' if event else 'plus-circle' }}"></i>
+        {{ 'Update Event' if event else 'Create Event' }}
+      </button>
+    </div>
+  </form>
+</div>
+{% endblock %}

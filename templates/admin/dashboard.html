@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block page_title %}<i class="fas fa-th-large"></i> Dashboard{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-heading">Admin Dashboard</h1>
+    <p class="page-sub">Welcome back, {{ user.name }} — here's what's happening</p>
+  </div>
+  <a href="{{ url_for('create_event') }}" class="btn btn-primary"><i class="fas fa-plus"></i> New Event</a>
+</div>
+
+<!-- Stats -->
+<div class="stats-grid">
+  <div class="stat-card stat-blue">
+    <div class="stat-icon"><i class="fas fa-calendar-alt"></i></div>
+    <div class="stat-info">
+      <span class="stat-value">{{ total_events }}</span>
+      <span class="stat-label">Total Events</span>
+    </div>
+    <div class="stat-wave"></div>
+  </div>
+  <div class="stat-card stat-gold">
+    <div class="stat-icon"><i class="fas fa-users"></i></div>
+    <div class="stat-info">
+      <span class="stat-value">{{ total_students }}</span>
+      <span class="stat-label">Students</span>
+    </div>
+    <div class="stat-wave"></div>
+  </div>
+  <div class="stat-card stat-teal">
+    <div class="stat-icon"><i class="fas fa-ticket-alt"></i></div>
+    <div class="stat-info">
+      <span class="stat-value">{{ total_registrations }}</span>
+      <span class="stat-label">Registrations</span>
+    </div>
+    <div class="stat-wave"></div>
+  </div>
+  <div class="stat-card stat-green">
+    <div class="stat-icon"><i class="fas fa-user-check"></i></div>
+    <div class="stat-info">
+      <span class="stat-value">{{ total_present }}</span>
+      <span class="stat-label">Attendances Marked</span>
+    </div>
+    <div class="stat-wave"></div>
+  </div>
+</div>
+
+<div class="dash-grid">
+  <!-- Upcoming Events -->
+  <div class="card">
+    <div class="card-header">
+      <h3><i class="fas fa-calendar-check"></i> Upcoming Events</h3>
+      <a href="{{ url_for('admin_events') }}" class="card-link">View all</a>
+    </div>
+    <div class="event-list">
+      {% if upcoming_events %}
+        {% for event in upcoming_events %}
+        <div class="event-row">
+          <div class="event-date-badge">
+            <span class="edb-day">{{ event.date.strftime('%d') }}</span>
+            <span class="edb-mon">{{ event.date.strftime('%b') }}</span>
+          </div>
+          <div class="event-row-info">
+            <strong>{{ event.title }}</strong>
+            <span><i class="fas fa-map-marker-alt"></i> {{ event.venue or 'TBA' }}</span>
+          </div>
+          <span class="badge badge-cat">{{ event.category }}</span>
+          <a href="{{ url_for('manage_attendance', event_id=event.id) }}" class="btn btn-sm btn-outline">Attendance</a>
+        </div>
+        {% endfor %}
+      {% else %}
+        <div class="empty-state"><i class="fas fa-calendar-times"></i><p>No upcoming events</p></div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Recent Registrations -->
+  <div class="card">
+    <div class="card-header">
+      <h3><i class="fas fa-user-plus"></i> Recent Registrations</h3>
+    </div>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>Student</th><th>Event</th><th>When</th></tr></thead>
+        <tbody>
+          {% if recent_regs %}
+            {% for reg, student, event in recent_regs %}
+            <tr>
+              <td>
+                <div class="cell-user">
+                  <span class="mini-avatar">{{ student.name[0] }}</span>
+                  {{ student.name }}
+                </div>
+              </td>
+              <td>{{ event.title }}</td>
+              <td class="text-muted">{{ reg.registered_at.strftime('%d %b %Y') }}</td>
+            </tr>
+            {% endfor %}
+          {% else %}
+            <tr><td colspan="3" class="text-center text-muted">No registrations yet</td></tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

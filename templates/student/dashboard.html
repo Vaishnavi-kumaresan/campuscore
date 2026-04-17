@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}Student Dashboard{% endblock %}
+{% block page_title %}<i class="fas fa-th-large"></i> Dashboard{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-heading">Hello, {{ user.name.split()[0] }} 👋</h1>
+    <p class="page-sub">{{ user.department or 'Sathyabama Institute of Science and Technology' }}</p>
+  </div>
+</div>
+
+<div class="stats-grid">
+  <div class="stat-card stat-blue">
+    <div class="stat-icon"><i class="fas fa-calendar-alt"></i></div>
+    <div class="stat-info">
+      <span class="stat-value">{{ events|length }}</span>
+      <span class="stat-label">Upcoming Events</span>
+    </div>
+    <div class="stat-wave"></div>
+  </div>
+  <div class="stat-card stat-gold">
+    <div class="stat-icon"><i class="fas fa-ticket-alt"></i></div>
+    <div class="stat-info">
+      <span class="stat-value">{{ reg_count }}</span>
+      <span class="stat-label">Registered</span>
+    </div>
+    <div class="stat-wave"></div>
+  </div>
+  <div class="stat-card stat-green">
+    <div class="stat-icon"><i class="fas fa-certificate"></i></div>
+    <div class="stat-info">
+      <span class="stat-value">{{ present_count }}</span>
+      <span class="stat-label">Certificates Earned</span>
+    </div>
+    <div class="stat-wave"></div>
+  </div>
+</div>
+
+<div class="dash-grid">
+  <div class="card">
+    <div class="card-header">
+      <h3><i class="fas fa-calendar-check"></i> Upcoming Events</h3>
+      <a href="{{ url_for('student_events') }}" class="card-link">Browse all</a>
+    </div>
+    <div class="event-list">
+      {% if events %}
+        {% for event in events[:5] %}
+        <div class="event-row">
+          <div class="event-date-badge">
+            <span class="edb-day">{{ event.date.strftime('%d') }}</span>
+            <span class="edb-mon">{{ event.date.strftime('%b') }}</span>
+          </div>
+          <div class="event-row-info">
+            <strong>{{ event.title }}</strong>
+            <span><i class="fas fa-map-marker-alt"></i> {{ event.venue or 'TBA' }}</span>
+          </div>
+          <span class="badge badge-cat">{{ event.category }}</span>
+          {% if event.id in registered_ids %}
+            <span class="badge badge-registered"><i class="fas fa-check"></i> Registered</span>
+          {% else %}
+            <a href="{{ url_for('student_events') }}" class="btn btn-sm btn-primary">Register</a>
+          {% endif %}
+        </div>
+        {% endfor %}
+      {% else %}
+        <div class="empty-state"><i class="fas fa-calendar-times"></i><p>No upcoming events</p></div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <h3><i class="fas fa-user"></i> My Profile</h3>
+    </div>
+    <div class="profile-card">
+      <div class="profile-avatar">{{ user.name[0] }}</div>
+      <div class="profile-info">
+        <h3>{{ user.name }}</h3>
+        <p>{{ user.email }}</p>
+        {% if user.reg_number %}<p><i class="fas fa-id-card"></i> {{ user.reg_number }}</p>{% endif %}
+        {% if user.department %}<p><i class="fas fa-building"></i> {{ user.department }}</p>{% endif %}
+      </div>
+      <div class="profile-badges">
+        <div class="pb-item"><span class="pb-val">{{ reg_count }}</span><span class="pb-key">Events Joined</span></div>
+        <div class="pb-item"><span class="pb-val">{{ present_count }}</span><span class="pb-key">Certificates</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

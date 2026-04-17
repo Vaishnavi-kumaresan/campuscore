@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>{% block title %}CampusCore{% endblock %} — SIST</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}"/>
+  {% block head %}{% endblock %}
+</head>
+<body class="{% block body_class %}app-body{% endblock %}">
+
+{% if session.get('user_id') %}
+<!-- Sidebar -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <img src="{{ url_for('static', filename='images/sist_logo.png') }}" alt="SIST Logo" class="sidebar-logo-img"/>
+    <div class="sidebar-logo-text">
+      <span class="logo-title">CampusCore</span>
+      <span class="logo-sub">SIST Portal</span>
+    </div>
+  </div>
+
+  <nav class="sidebar-nav">
+    {% if session.get('role') == 'admin' %}
+    <a href="{{ url_for('admin_dashboard') }}" class="nav-item {% if request.endpoint == 'admin_dashboard' %}active{% endif %}">
+      <i class="fas fa-th-large"></i><span>Dashboard</span>
+    </a>
+    <a href="{{ url_for('admin_events') }}" class="nav-item {% if 'event' in request.endpoint %}active{% endif %}">
+      <i class="fas fa-calendar-alt"></i><span>Events</span>
+    </a>
+    <a href="{{ url_for('create_event') }}" class="nav-item {% if request.endpoint == 'create_event' %}active{% endif %}">
+      <i class="fas fa-plus-circle"></i><span>Create Event</span>
+    </a>
+    <a href="{{ url_for('admin_students') }}" class="nav-item {% if request.endpoint == 'admin_students' %}active{% endif %}">
+      <i class="fas fa-users"></i><span>Students</span>
+    </a>
+    {% else %}
+    <a href="{{ url_for('student_dashboard') }}" class="nav-item {% if request.endpoint == 'student_dashboard' %}active{% endif %}">
+      <i class="fas fa-th-large"></i><span>Dashboard</span>
+    </a>
+    <a href="{{ url_for('student_events') }}" class="nav-item {% if request.endpoint == 'student_events' %}active{% endif %}">
+      <i class="fas fa-calendar-alt"></i><span>Browse Events</span>
+    </a>
+    <a href="{{ url_for('my_events') }}" class="nav-item {% if request.endpoint == 'my_events' %}active{% endif %}">
+      <i class="fas fa-ticket-alt"></i><span>My Events</span>
+    </a>
+    {% endif %}
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="user-info">
+      <div class="user-avatar">{{ session.get('user_name', 'U')[0].upper() }}</div>
+      <div class="user-details">
+        <span class="user-name">{{ session.get('user_name', 'User') }}</span>
+        <span class="user-role">{{ session.get('role', 'student').title() }}</span>
+      </div>
+    </div>
+    <a href="{{ url_for('logout') }}" class="logout-btn" title="Logout">
+      <i class="fas fa-sign-out-alt"></i>
+    </a>
+  </div>
+</aside>
+
+<!-- Main content -->
+<div class="main-wrapper">
+  <header class="topbar">
+    <button class="menu-toggle" id="menuToggle"><i class="fas fa-bars"></i></button>
+    <div class="topbar-title">{% block page_title %}{% endblock %}</div>
+    <div class="topbar-actions">
+      <div class="notif-wrapper">
+        <button class="icon-btn" id="notifBtn"><i class="fas fa-bell"></i><span class="notif-badge" id="notifCount" style="display:none"></span></button>
+        <div class="notif-dropdown" id="notifDropdown">
+          <div class="notif-header">Notifications</div>
+          <div id="notifList"><p class="notif-empty">Loading...</p></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-content">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-container">
+          {% for cat, msg in messages %}
+            <div class="flash flash-{{ cat }}">
+              <i class="fas fa-{% if cat == 'success' %}check-circle{% elif cat == 'danger' %}exclamation-circle{% elif cat == 'warning' %}exclamation-triangle{% else %}info-circle{% endif %}"></i>
+              {{ msg }}
+              <button class="flash-close" onclick="this.parentElement.remove()">×</button>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+</div>
+
+{% else %}
+  {% block auth_content %}{% endblock %}
+{% endif %}
+
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}Manage Events{% endblock %}
+{% block page_title %}<i class="fas fa-calendar-alt"></i> Events{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-heading">Manage Events</h1>
+    <p class="page-sub">{{ events|length }} event(s) found</p>
+  </div>
+  <a href="{{ url_for('create_event') }}" class="btn btn-primary"><i class="fas fa-plus"></i> Create Event</a>
+</div>
+
+<!-- Filters -->
+<div class="filter-bar">
+  <form method="GET" class="filter-form">
+    <div class="input-wrap search-wrap">
+      <i class="fas fa-search"></i>
+      <input type="text" name="search" placeholder="Search events..." value="{{ search }}"/>
+    </div>
+    <select name="category" onchange="this.form.submit()">
+      <option value="">All Categories</option>
+      {% for cat in categories %}
+        <option {% if selected_category == cat %}selected{% endif %}>{{ cat }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit" class="btn btn-outline">Filter</button>
+    {% if search or selected_category %}
+      <a href="{{ url_for('admin_events') }}" class="btn btn-ghost">Clear</a>
+    {% endif %}
+  </form>
+</div>
+
+<div class="card">
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>#</th><th>Event Title</th><th>Date & Time</th><th>Venue</th>
+          <th>Category</th><th>Registrations</th><th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for event in events %}
+        <tr class="{% if event.date < today %}row-past{% endif %}">
+          <td class="text-muted">{{ loop.index }}</td>
+          <td>
+            <strong>{{ event.title }}</strong>
+            {% if event.date < today %}<span class="badge badge-past">Past</span>{% elif event.date == today %}<span class="badge badge-today">Today</span>{% endif %}
+          </td>
+          <td>
+            <span class="date-cell">
+              <i class="fas fa-calendar"></i> {{ event.date.strftime('%d %b %Y') }}<br/>
+              <i class="fas fa-clock"></i> {{ event.time or 'TBA' }}
+            </span>
+          </td>
+          <td>{{ event.venue or '—' }}</td>
+          <td><span class="badge badge-cat">{{ event.category }}</span></td>
+          <td>
+            <span class="reg-count">
+              <i class="fas fa-users"></i>
+              {{ event.registrations|length }} / {{ event.max_participants }}
+            </span>
+          </td>
+          <td>
+            <div class="action-btns">
+              <a href="{{ url_for('manage_attendance', event_id=event.id) }}" class="btn btn-sm btn-teal" title="Attendance">
+                <i class="fas fa-user-check"></i>
+              </a>
+              <a href="{{ url_for('edit_event', event_id=event.id) }}" class="btn btn-sm btn-outline" title="Edit">
+                <i class="fas fa-edit"></i>
+              </a>
+              <form method="POST" action="{{ url_for('delete_event', event_id=event.id) }}"
+                    onsubmit="return confirm('Delete this event and all its data?')">
+                <button type="submit" class="btn btn-sm btn-danger" title="Delete">
+                  <i class="fas fa-trash"></i>
+                </button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7" class="empty-cell">
+          <div class="empty-state"><i class="fas fa-calendar-times"></i><p>No events found</p></div>
+        </td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
